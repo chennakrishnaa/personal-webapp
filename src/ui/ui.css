@@ -1,0 +1,655 @@
+/* T3 overlay UI. Scoped under .cp-ui inside #ui (which has pointer-events: none). */
+.cp-ui {
+  --cp-bg: rgba(14, 17, 22, 0.78);
+  /* Cards sit over bright 3D text: effectively opaque so nothing bleeds through. */
+  --cp-card-bg: rgba(13, 16, 21, 0.97);
+  --cp-bg-solid: #0e1116;
+  --cp-line: rgba(232, 236, 241, 0.12);
+  --cp-line-strong: rgba(232, 236, 241, 0.24);
+  --cp-text: #e8ecf1;
+  --cp-muted: #a7b0bd;
+  --cp-cyan: #5fd4ff;
+  --cp-ember: #ff8a4c;
+  --cp-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --cp-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --cp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: absolute;
+  inset: 0;
+  font-family: var(--cp-sans);
+  color: var(--cp-text);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.cp-ui *,
+.cp-ui *::before,
+.cp-ui *::after {
+  box-sizing: border-box;
+}
+.cp-ui button,
+.cp-ui a {
+  pointer-events: auto;
+  font: inherit;
+  color: inherit;
+}
+.cp-ui :focus-visible {
+  outline: 2px solid var(--cp-cyan);
+  outline-offset: 2px;
+}
+
+/* ---------- intro ---------- */
+.cp-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 60%, #171b22 0%, #0b0d11 70%);
+  transition: opacity 0.8s var(--cp-ease);
+  pointer-events: auto;
+}
+.cp-intro.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+.cp-intro-inner {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.cp-intro-name {
+  font-family: var(--cp-mono);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cp-muted);
+}
+.cp-intro-bar {
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cp-cyan), transparent);
+  background-size: 200% 100%;
+  animation: cp-scan 1.4s linear infinite;
+}
+@keyframes cp-scan {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* ---------- HUD ---------- */
+.cp-hud {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: calc(100% - 48px);
+}
+.cp-brand {
+  pointer-events: none;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+  /* Subtle scrim so the ceiling light strips never cross the name. */
+  margin: -8px -10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(10, 12, 16, 0.72), rgba(10, 12, 16, 0.5));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.cp-name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.cp-headline {
+  margin: 2px 0 0;
+  font-family: var(--cp-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cp-cyan);
+}
+.cp-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-line);
+  border-radius: 12px;
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  pointer-events: auto;
+}
+.cp-nav-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px !important;
+  color: var(--cp-muted) !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.cp-nav-btn:hover {
+  color: var(--cp-text) !important;
+  background: rgba(232, 236, 241, 0.06);
+}
+.cp-nav-btn[aria-current='true'] {
+  color: var(--cp-text) !important;
+  background: rgba(95, 212, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(95, 212, 255, 0.35);
+}
+.cp-ui .cp-static-link {
+  position: absolute;
+  left: 24px;
+  bottom: 20px;
+  font-family: var(--cp-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cp-muted) !important;
+  text-decoration: none;
+  padding: 6px 10px;
+  border: 1px solid var(--cp-line);
+  border-radius: 8px;
+  background: var(--cp-bg);
+}
+.cp-ui .cp-static-link:hover {
+  color: var(--cp-text) !important;
+  border-color: var(--cp-line-strong);
+}
+
+/* ---------- hint ---------- */
+.cp-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-line);
+  font-size: 13px;
+  color: var(--cp-text);
+  white-space: nowrap;
+  transition: opacity 0.6s var(--cp-ease);
+}
+.cp-hint::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--cp-ember);
+  box-shadow: 0 0 8px var(--cp-ember);
+  vertical-align: 1px;
+}
+.cp-hint.is-gone {
+  opacity: 0;
+}
+.cp-ui.has-card .cp-hint {
+  opacity: 0;
+}
+
+/* ---------- hover label ---------- */
+.cp-hover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin-top: -10px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(14, 17, 22, 0.9);
+  border: 1px solid rgba(95, 212, 255, 0.4);
+  font-family: var(--cp-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  max-width: 70vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ---------- card ---------- */
+.cp-card {
+  --cp-accent: #5fd4ff;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  bottom: 20px;
+  width: min(440px, calc(100vw - 40px));
+  display: flex;
+  flex-direction: column;
+  background: var(--cp-card-bg);
+  border: 1px solid var(--cp-line-strong);
+  border-radius: 16px;
+  /* Glassy edge: faint inner highlight over an opaque body. */
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(95, 212, 255, 0.04);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  pointer-events: auto;
+  overflow: hidden;
+  z-index: 10;
+  /* Opacity stays 1 throughout: a fade lets the bright 3D scene show through while it runs. */
+  animation: cp-card-in 0.28s var(--cp-ease);
+}
+.cp-card[hidden] {
+  display: none;
+}
+.cp-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cp-accent), transparent 80%);
+}
+@keyframes cp-card-in {
+  from { transform: translateX(16px); }
+  to { transform: none; }
+}
+.cp-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 22px 14px;
+  border-bottom: 1px solid var(--cp-line);
+}
+.cp-kicker {
+  margin: 0 0 6px;
+  font-family: var(--cp-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cp-accent);
+  filter: brightness(1.15);
+}
+.cp-title {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cp-title:focus {
+  outline: none;
+}
+.cp-title:focus-visible {
+  /* Programmatic focus target for the dialog; not an interactive control. */
+  outline: none;
+}
+.cp-subtitle {
+  margin: 4px 0 0;
+  color: var(--cp-muted);
+  font-size: 14px;
+}
+.cp-tagline {
+  margin: 8px 0 0;
+  color: var(--cp-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cp-close {
+  flex: none;
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--cp-line);
+  background: rgba(232, 236, 241, 0.04);
+  font-size: 20px !important;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.cp-close:hover {
+  border-color: var(--cp-line-strong);
+  background: rgba(232, 236, 241, 0.09);
+}
+.cp-card-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 22px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 236, 241, 0.2) transparent;
+}
+/* Two classes so block-level `margin: 0` rules below cannot cancel the rhythm. */
+.cp-card-body > * + *,
+.cp-ui .cp-card-body > * + * {
+  margin-top: 18px;
+}
+.cp-lead {
+  margin: 0;
+  font-size: 16px;
+  color: var(--cp-text);
+}
+.cp-text {
+  margin: 0;
+  color: #cfd5dd;
+}
+.cp-h3 {
+  margin: 0 0 8px;
+  font-family: var(--cp-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cp-muted);
+}
+.cp-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #cfd5dd;
+}
+.cp-list li + li {
+  margin-top: 6px;
+}
+.cp-list li::marker {
+  color: var(--cp-accent);
+}
+.cp-metrics {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cp-metric {
+  padding: 10px 12px;
+  border: 1px solid var(--cp-line);
+  border-radius: 10px;
+  background: rgba(232, 236, 241, 0.03);
+  display: flex;
+  flex-direction: column-reverse;
+}
+.cp-metric dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--cp-text);
+}
+.cp-metric dt {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--cp-muted);
+  line-height: 1.35;
+}
+.cp-project {
+  padding: 12px 0;
+  border-top: 1px solid var(--cp-line);
+}
+.cp-project h4,
+.cp-group h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.cp-project p {
+  margin: 4px 0 0;
+  color: #cfd5dd;
+  font-size: 14px;
+}
+.cp-ui .cp-meta {
+  font-family: var(--cp-mono);
+  font-size: 11.5px;
+  color: var(--cp-muted);
+}
+.cp-project .cp-outcome {
+  color: var(--cp-text);
+  padding-left: 10px;
+  border-left: 2px solid var(--cp-ember);
+}
+.cp-facts {
+  margin: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--cp-line);
+  border-bottom: 1px solid var(--cp-line);
+}
+.cp-facts > div {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 14px;
+}
+.cp-facts > div + div {
+  border-top: 1px solid var(--cp-line);
+}
+.cp-facts dt {
+  font-family: var(--cp-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cp-muted);
+  padding-top: 2px;
+}
+.cp-facts dd {
+  margin: 0;
+  color: #cfd5dd;
+}
+.cp-certs,
+.cp-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.cp-cert {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas: 'name' 'issuer';
+  row-gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--cp-line);
+  border-radius: 10px;
+  background: rgba(232, 236, 241, 0.03);
+}
+.cp-cert-name {
+  grid-area: name;
+  font-weight: 500;
+}
+.cp-cert .cp-meta {
+  grid-area: issuer;
+}
+.cp-cert.has-badge {
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: 'badge name' 'badge issuer';
+  column-gap: 14px;
+  align-items: center;
+}
+.cp-cert.has-badge .cp-cert-name {
+  align-self: end;
+}
+.cp-cert.has-badge .cp-meta {
+  align-self: start;
+}
+.cp-cert-badge {
+  grid-area: badge;
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.cp-cert-name,
+.cp-cert .cp-meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cp-group + .cp-group {
+  margin-top: 12px;
+}
+.cp-tags {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cp-tags li {
+  font-size: 12.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--cp-line);
+  color: #d5dbe2;
+  background: rgba(232, 236, 241, 0.03);
+}
+.cp-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--cp-line);
+  border-radius: 10px;
+  text-decoration: none;
+  background: rgba(232, 236, 241, 0.03);
+  transition: border-color 0.2s, background 0.2s;
+}
+.cp-link:hover {
+  border-color: rgba(95, 212, 255, 0.5);
+  background: rgba(95, 212, 255, 0.06);
+}
+.cp-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--cp-line);
+}
+.cp-step {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 42%;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--cp-line);
+  background: rgba(232, 236, 241, 0.04);
+  font-size: 13px !important;
+  cursor: pointer;
+}
+.cp-step:hover {
+  border-color: var(--cp-line-strong);
+}
+.cp-step-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-dots {
+  display: flex;
+  gap: 5px;
+}
+.cp-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(232, 236, 241, 0.2);
+}
+.cp-dots i.on {
+  background: var(--cp-accent);
+}
+.cp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 720px) {
+  .cp-hud {
+    top: 14px;
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    gap: 10px;
+  }
+  .cp-nav {
+    width: 100%;
+  }
+  .cp-nav ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cp-nav ul::-webkit-scrollbar {
+    display: none;
+  }
+  .cp-card {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 64vh;
+    max-height: 64dvh;
+    border-radius: 18px 18px 0 0;
+    border-bottom: 0;
+    /* Fully opaque: at 0.97 bright 3D text behind the sheet still showed through. */
+    background: rgb(13, 16, 21);
+    animation-name: cp-sheet-in;
+  }
+  .cp-card-head {
+    padding: 18px 16px 12px;
+  }
+  .cp-card-body {
+    padding: 14px 16px 18px;
+  }
+  .cp-title {
+    font-size: 20px;
+  }
+  .cp-ui .cp-static-link {
+    left: 12px;
+    bottom: 14px;
+  }
+  .cp-nav ul {
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .cp-ui.has-card .cp-static-link {
+    display: none;
+  }
+  .cp-hint {
+    bottom: 60px;
+  }
+}
+/* Slide only, never an opacity fade: a fade left the sheet see-through for seconds on slow (software) renderers. */
+@keyframes cp-sheet-in {
+  from { transform: translateY(32px); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-ui *,
+  .cp-intro {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

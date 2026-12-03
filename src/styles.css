@@ -1,0 +1,983 @@
+/* Base styles. Mode is set on <html data-mode="room|static"> by src/main.ts.
+ * Static-page rules (T4) are scoped to #static or html:not([data-mode='room'])
+ * so they never reach the 3D UI (which ships its own src/ui/ui.css). */
+html,
+body {
+  margin: 0;
+  background: #05070d;
+  color: #e6e9ef;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+#scene,
+#ui {
+  display: none;
+}
+
+html[data-mode='room'] body {
+  overflow: hidden;
+}
+/* Room mode is decided in <head> before first paint; the static page never shows under it. */
+html[data-mode='room'] #static {
+  display: none;
+}
+html[data-mode='room'] #scene {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+}
+html[data-mode='room'] #ui {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ui-label {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Static page (T4)                                                    */
+/* Applies when mode is static, and before/without JS (no data-mode).  */
+/* ------------------------------------------------------------------ */
+
+html:not([data-mode='room']) {
+  --st-bg: #0e1116;
+  --st-bg-2: #171b22;
+  --st-bg-3: #1d222b;
+  --st-line: #272e39;
+  --st-text: #e8ecf1;
+  --st-muted: #a3adbb;
+  --st-faint: #7d8794;
+  --st-accent: #5fd4ff;
+  --st-accent-soft: rgba(95, 212, 255, 0.12);
+  --st-ember: #ff8a4c;
+  --st-ember-soft: rgba(255, 138, 76, 0.12);
+  --st-grid: rgba(232, 236, 241, 0.035);
+  --st-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --st-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  color-scheme: dark;
+  background: var(--st-bg);
+}
+html:not([data-mode='room']) body {
+  background: var(--st-bg);
+  color: var(--st-text);
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-mode='room']) {
+    --st-bg: #f5f7fa;
+    --st-bg-2: #ffffff;
+    --st-bg-3: #eef1f5;
+    --st-line: #d9dfe7;
+    --st-text: #11151b;
+    --st-muted: #47505d;
+    --st-faint: #5b6471;
+    --st-accent: #00678f;
+    --st-accent-soft: rgba(0, 103, 143, 0.08);
+    --st-ember: #a8420c;
+    --st-ember-soft: rgba(168, 66, 12, 0.08);
+    --st-grid: rgba(17, 21, 27, 0.04);
+    color-scheme: light;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-mode='static'] {
+    scroll-behavior: smooth;
+  }
+}
+
+#static {
+  --st-pad: clamp(1.25rem, 5vw, 3rem);
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 0 var(--st-pad) 4rem;
+  font-family: var(--st-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--st-text);
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+#static *,
+#static *::before,
+#static *::after {
+  box-sizing: border-box;
+}
+#static > * {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+#static h1,
+#static h2,
+#static h3,
+#static h4,
+#static p,
+#static ul,
+#static ol,
+#static dl,
+#static dd {
+  margin: 0;
+}
+#static ul,
+#static ol {
+  padding: 0;
+  list-style: none;
+}
+#static a {
+  color: var(--st-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+#static a:hover {
+  text-decoration-thickness: 2px;
+}
+#static a:focus-visible,
+#static button:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+#static ::selection {
+  background: var(--st-accent);
+  color: var(--st-bg);
+}
+#static .st-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+#static .st-mono,
+#static .st-kicker,
+#static .st-num,
+#static .st-label,
+#static .st-pill {
+  font-family: var(--st-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Skip link and notice */
+#static .st-skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  background: var(--st-accent);
+  color: var(--st-bg);
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+#static .st-skip:focus {
+  top: 1rem;
+}
+#static .st-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border: 1px solid var(--st-line);
+  border-left: 3px solid var(--st-accent);
+  border-radius: 8px;
+  background: var(--st-bg-2);
+  font-size: 0.9375rem;
+  color: var(--st-muted);
+}
+#static .st-notice[hidden] {
+  display: none;
+}
+#static .st-notice p {
+  flex: 1 1 18rem;
+}
+#static .st-notice-close {
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--st-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+#static .st-notice-close:hover {
+  background: var(--st-bg-3);
+  color: var(--st-text);
+}
+
+/* Hero */
+#static .st-hero {
+  position: relative;
+  padding: clamp(4rem, 14vh, 9rem) 0 clamp(3rem, 8vh, 5rem);
+  isolation: isolate;
+}
+#static .st-hero::before {
+  /* Drafting grid with a cyan and ember glow: the studio at night, in CSS. */
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--st-pad));
+  background:
+    radial-gradient(40rem 22rem at 85% 20%, var(--st-accent-soft), transparent 70%),
+    radial-gradient(30rem 18rem at 10% 90%, var(--st-ember-soft), transparent 70%),
+    linear-gradient(var(--st-grid) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    linear-gradient(90deg, var(--st-grid) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+#static .st-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--st-accent);
+  margin-bottom: 1.5rem;
+}
+#static .st-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--st-ember);
+  box-shadow: 0 0 0 4px var(--st-ember-soft);
+}
+#static h1 {
+  font-size: clamp(2.75rem, 9vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  overflow-wrap: normal;
+}
+#static .st-headline {
+  margin-top: 1rem;
+  font-size: clamp(1.25rem, 3vw, 1.875rem);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--st-muted);
+}
+#static .st-hero-tagline,
+#static .st-status {
+  max-width: 38rem;
+  margin-top: 1.75rem;
+  color: var(--st-muted);
+}
+#static .st-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin-top: 2.25rem;
+}
+#static .st-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.25rem;
+  border: 1px solid var(--st-accent);
+  border-radius: 999px;
+  background: var(--st-accent-soft);
+  color: var(--st-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+#static .st-enter:hover {
+  background: color-mix(in srgb, var(--st-accent) 22%, transparent);
+  box-shadow: 0 0 0 4px var(--st-accent-soft);
+}
+#static .st-arrow {
+  color: var(--st-accent);
+  transition: transform 0.2s ease;
+}
+#static .st-enter:hover .st-arrow {
+  transform: translateX(3px);
+}
+#static .st-hero-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.9375rem;
+}
+#static .st-hero-links a {
+  color: var(--st-muted);
+}
+#static .st-hero-links a:hover {
+  color: var(--st-text);
+}
+
+/* Section nav */
+#static .st-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin-bottom: 1rem;
+  border-block: 1px solid var(--st-line);
+  background: color-mix(in srgb, var(--st-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+#static .st-nav ul {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.5rem 0;
+}
+#static .st-nav a {
+  display: block;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  color: var(--st-muted);
+  font-family: var(--st-mono);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+#static .st-nav li:first-child a {
+  margin-left: -0.75rem;
+}
+#static .st-nav a:hover {
+  color: var(--st-text);
+  background: var(--st-bg-3);
+}
+
+/* Sections */
+#static .st-section {
+  padding-block: clamp(3rem, 8vw, 5.5rem);
+  border-bottom: 1px solid var(--st-line);
+  scroll-margin-top: 3.5rem;
+}
+#static .st-section-head {
+  margin-bottom: 2rem;
+}
+#static .st-num {
+  color: var(--st-ember);
+  margin-bottom: 0.5rem;
+}
+#static h2 {
+  overflow-wrap: normal;
+  hyphens: manual;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+#static .st-sub {
+  margin: 2rem 0 1rem;
+  font-family: var(--st-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--st-faint);
+}
+#static .st-body > .st-sub:first-child,
+#static .st-skill-group:first-child .st-sub {
+  margin-top: 0;
+}
+#static .st-about {
+  max-width: 44rem;
+  font-size: clamp(1.125rem, 2.2vw, 1.375rem);
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+}
+@media (min-width: 60rem) {
+  #static .st-section {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3rem;
+  }
+  #static .st-section h2 {
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  }
+  #static .st-section-head {
+    position: sticky;
+    top: 5rem;
+    align-self: start;
+  }
+}
+
+/* Metrics: large numerals over small mono labels */
+#static .st-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 1px;
+  margin-top: 1.5rem;
+  border: 1px solid var(--st-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--st-line);
+}
+#static .st-metric {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  background: var(--st-bg-2);
+  /* Word values ("Thousands") shrink with the tile instead of overflowing it. */
+  container-type: inline-size;
+}
+#static .st-metric dd {
+  font-size: min(1.625rem, 17cqi);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+#static .st-metric dt {
+  font-family: var(--st-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--st-muted);
+}
+#static .st-metrics-xl .st-metric dd {
+  font-size: min(clamp(1.75rem, 2.6vw, 2.25rem), 17cqi);
+  color: var(--st-accent);
+}
+
+/* Timeline rail */
+#static .st-timeline {
+  position: relative;
+}
+#static .st-timeline::before {
+  content: '';
+  position: absolute;
+  left: 0.4375rem;
+  top: 0.5rem;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--st-accent), var(--st-line) 18%, var(--st-line) 85%, transparent);
+}
+#static .st-era {
+  --era: var(--st-accent);
+  position: relative;
+  padding: 0 0 3.5rem 2.75rem;
+  scroll-margin-top: 4rem;
+}
+#static .st-era:last-child {
+  padding-bottom: 0;
+}
+#static .st-era::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--st-bg);
+  border: 3px solid var(--era);
+}
+#static .st-era.is-current::before {
+  background: var(--era);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--era) 25%, transparent);
+}
+#static .st-era-period {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--st-mono);
+  font-size: 0.875rem;
+  color: var(--st-muted);
+}
+#static .st-pill {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--st-accent);
+  color: var(--st-accent);
+  font-size: 0.6875rem;
+}
+#static .st-era h3 {
+  margin-top: 0.4rem;
+  font-size: clamp(1.375rem, 3vw, 1.75rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+#static .st-era-role {
+  display: block;
+}
+#static .st-era-company {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: 400;
+  color: var(--st-muted);
+}
+#static .st-era-company::before {
+  content: '';
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.6rem;
+  border-radius: 2px;
+  vertical-align: 0.15em;
+  background: var(--era);
+}
+#static .st-era-loc {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--st-faint);
+}
+#static .st-era-summary {
+  max-width: 44rem;
+  margin-top: 1rem;
+}
+#static .st-highlights,
+#static .st-points {
+  max-width: 44rem;
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+#static .st-highlights li,
+#static .st-points li {
+  position: relative;
+  padding-left: 1.25rem;
+  color: var(--st-muted);
+}
+#static .st-highlights li::before,
+#static .st-points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 0.5rem;
+  height: 2px;
+  background: var(--era, var(--st-accent));
+}
+
+/* Projects */
+#static .st-projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+}
+#static .st-project {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--st-line);
+  border-radius: 10px;
+  background: var(--st-bg-2);
+  font-size: 0.9375rem;
+  color: var(--st-muted);
+}
+#static .st-project h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--st-text);
+}
+#static .st-project-meta {
+  margin: 0.2rem 0 0.5rem;
+  font-family: var(--st-mono);
+  font-size: 0.75rem;
+  color: var(--st-faint);
+}
+#static .st-outcome {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--st-line);
+  color: var(--st-text);
+}
+#static .st-label {
+  margin-right: 0.35rem;
+  font-size: 0.6875rem;
+  color: var(--st-ember);
+}
+
+/* Flagships */
+#static .st-flagships {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.25rem;
+}
+#static .st-flagship {
+  position: relative;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--st-line);
+  border-radius: 14px;
+  background: var(--st-bg-2);
+  overflow: hidden;
+  scroll-margin-top: 4rem;
+}
+#static .st-flagship::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--st-accent), var(--st-ember));
+}
+#static .st-flagship .st-kicker {
+  color: var(--st-ember);
+}
+#static .st-flagship h3 {
+  margin-top: 0.6rem;
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+#static .st-tagline {
+  margin: 0.4rem 0 0.25rem;
+  color: var(--st-muted);
+}
+#static .st-flagship .st-metrics {
+  margin-bottom: 1.5rem;
+}
+#static .st-flagship .st-metric {
+  background: var(--st-bg);
+}
+
+/* Certifications */
+#static .st-certs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+}
+#static .st-cert {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--st-line);
+  border-left: 3px solid var(--st-accent);
+  border-radius: 10px;
+  background: var(--st-bg-2);
+}
+#static .st-cert-name {
+  font-weight: 600;
+  line-height: 1.35;
+}
+#static .st-cert-issuer {
+  font-size: 0.875rem;
+  color: var(--st-muted);
+}
+#static .st-cert-badge {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  margin-bottom: 0.5rem;
+}
+#static .st-cert-name,
+#static .st-cert-issuer {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Skills, domains, education */
+#static .st-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0 2.5rem;
+}
+#static .st-skill-group .st-sub {
+  margin-top: 1.75rem;
+}
+#static .st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#static .st-chips li {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  background: var(--st-bg-2);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+#static .st-domains,
+#static .st-langs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1px;
+  border: 1px solid var(--st-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--st-line);
+}
+#static .st-domains > div,
+#static .st-langs > div {
+  padding: 1rem 1.1rem;
+  background: var(--st-bg);
+}
+#static .st-domains dt,
+#static .st-langs dt {
+  font-weight: 600;
+}
+#static .st-domains dd,
+#static .st-langs dd {
+  margin-top: 0.2rem;
+  font-size: 0.9375rem;
+  color: var(--st-muted);
+}
+#static .st-langs dd {
+  font-family: var(--st-mono);
+  font-size: 0.8125rem;
+}
+#static .st-edu-list {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+#static .st-edu-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--st-line);
+}
+#static .st-edu-degree {
+  font-weight: 600;
+}
+#static .st-edu-inst {
+  grid-column: 1;
+  color: var(--st-muted);
+}
+#static .st-edu-list time {
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--st-muted);
+  font-size: 0.8125rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Contact and footer */
+#static .st-contact-status {
+  max-width: 40rem;
+  font-size: clamp(1.125rem, 2.2vw, 1.375rem);
+}
+#static .st-contact {
+  margin-top: 2rem;
+  border-top: 1px solid var(--st-line);
+}
+#static .st-contact a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 1.1rem 0.25rem;
+  border-bottom: 1px solid var(--st-line);
+  color: var(--st-text);
+  text-decoration: none;
+  transition: padding 0.2s ease, color 0.2s ease;
+}
+#static .st-contact a:hover {
+  padding-left: 0.75rem;
+  color: var(--st-accent);
+}
+#static .st-contact-label {
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#static .st-contact-href {
+  font-family: var(--st-mono);
+  font-size: 0.8125rem;
+  color: var(--st-muted);
+}
+#static .st-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding-top: 2.5rem;
+  font-size: 0.875rem;
+  color: var(--st-faint);
+}
+#static .st-footer p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+#static .st-enter-small {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+/* Motion: subtle, CSS only, off for reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  #static .st-hero > * {
+    animation: st-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  #static .st-hero > :nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  #static .st-hero > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  #static .st-hero > :nth-child(4) {
+    animation-delay: 0.19s;
+  }
+  #static .st-hero > :nth-child(5) {
+    animation-delay: 0.26s;
+  }
+  #static .st-dot,
+  #static .st-era.is-current::before {
+    animation: st-pulse 2.8s ease-in-out infinite;
+  }
+}
+@keyframes st-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes st-pulse {
+  50% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+/* Print: a clean CV */
+@media print {
+  html:not([data-mode='room']),
+  html:not([data-mode='room']) body {
+    --st-bg: #fff;
+    --st-bg-2: #fff;
+    --st-bg-3: #fff;
+    --st-line: #ccc;
+    --st-text: #000;
+    --st-muted: #333;
+    --st-faint: #555;
+    --st-accent: #000;
+    --st-ember: #000;
+    background: #fff;
+  }
+  html[data-mode] #static {
+    /* Print the static page even from room mode. */
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+  #scene,
+  #ui {
+    display: none !important;
+  }
+  #static {
+    min-height: 0;
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    color: #000;
+  }
+  #static .st-skip,
+  #static .st-notice,
+  #static .st-nav,
+  #static .st-enter,
+  #static .st-hero-actions,
+  #static .st-footer,
+  #static .st-num {
+    display: none !important;
+  }
+  #static .st-hero {
+    padding: 0 0 1rem;
+  }
+  #static .st-hero::before {
+    display: none;
+  }
+  #static h1 {
+    font-size: 26pt;
+  }
+  #static .st-section {
+    display: block;
+    padding-block: 1rem;
+    border: 0;
+  }
+  #static .st-section-head {
+    position: static;
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid #000;
+  }
+  #static h2 {
+    font-size: 14pt;
+  }
+  #static .st-era,
+  #static .st-project,
+  #static .st-flagship,
+  #static .st-cert,
+  #static .st-metrics {
+    break-inside: avoid;
+  }
+  #static .st-era {
+    padding-bottom: 1.25rem;
+  }
+  #static .st-metric dd,
+  #static .st-metrics-xl .st-metric dd {
+    font-size: 13pt;
+  }
+  #static .st-metric {
+    padding: 0.4rem 0.6rem;
+  }
+  #static .st-flagship::before,
+  #static .st-timeline::before {
+    display: none;
+  }
+  #static .st-chips li {
+    border: 0;
+    padding: 0;
+  }
+  #static .st-chips li:not(:last-child)::after {
+    content: ',';
+  }
+  #static a {
+    color: #000;
+    text-decoration: none;
+  }
+  #static *,
+  #static *::before,
+  #static *::after {
+    animation: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Room mode: keep the static page in the DOM for screen readers and crawlers, visually hidden.
+ * Kept last so it wins over every #static rule above. */
+html[data-mode='room'] #static {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media print {
+  html[data-mode='room'] #static {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+}
